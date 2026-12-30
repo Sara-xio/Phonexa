@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Brand & Material 3 Palette (Professional Blue & White) -->
+    <color name="brand_primary">#0A66C2</color>
+    <color name="brand_primary_deep">#004B96</color>
+    <color name="brand_on_primary">#FFFFFF</color>
+    <color name="brand_primary_container">#E6F0FF</color>
+    <color name="brand_on_primary_container">#001D36</color>
+
+    <color name="brand_secondary">#006A6A</color>
+    <color name="brand_on_secondary">#FFFFFF</color>
+    <color name="brand_secondary_container">#CBEAE8</color>
+    <color name="brand_on_secondary_container">#002020</color>
+
+    <color name="brand_tertiary">#4B5C92</color>
+    <color name="brand_on_tertiary">#FFFFFF</color>
+
+    <!-- Light Blue & White Surfaces -->
+    <color name="surface_background">#F4F7FC</color>
+    <color name="surface_card">#FFFFFF</color>
+    <color name="surface_variant">#E8EFF9</color>
+    <color name="on_surface">#161B22</color>
+    <color name="on_surface_variant">#526071</color>
+    <color name="outline_subtle">#DCE5F2</color>
+
+    <!-- Dark Surfaces -->
+    <color name="brand_primary_dark">#8AC0FF</color>
+    <color name="brand_on_primary_dark">#003258</color>
+    <color name="brand_primary_container_dark">#00497D</color>
+    <color name="brand_on_primary_container_dark">#D6E8FF</color>
+    <color name="surface_background_dark">#101418</color>
+    <color name="surface_card_dark">#1A2027</color>
+    <color name="surface_variant_dark">#27303A</color>
+    <color name="on_surface_dark">#E2E7EE</color>
+    <color name="on_surface_variant_dark">#9EA8B6</color>
+
+    <!-- Semantic Action & Status Colors -->
+    <color name="call_green">#1B873F</color>
+    <color name="call_green_container">#D7F4DF</color>
+    <color name="spam_red">#C62828</color>
+    <color name="spam_red_container">#FDE7E7</color>
+    <color name="warning_amber">#B26A00</color>
+    <color name="warning_amber_container">#FFF3D6</color>
+    <color name="vip_gold">#D97706</color>
+</resources>

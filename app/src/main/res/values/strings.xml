@@ -1,0 +1,182 @@
+<resources>
+    <string name="app_name">Smart Contacts</string>
+
+    <!-- Navigation & Screen Titles -->
+    <string name="nav_recents">Recents</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_dialer">Dialer</string>
+    <string name="nav_settings">Settings</string>
+    <string name="title_recents">Smart Contacts</string>
+    <string name="title_contacts">Contacts</string>
+    <string name="title_dialer">Dialer</string>
+    <string name="title_contact_details">Caller Details</string>
+    <string name="title_settings">Settings</string>
+    <string name="title_permissions">App Access</string>
+
+    <!-- Home / Recents Screen -->
+    <string name="home_subtitle">Caller ID &amp; Smart Dialer</string>
+    <string name="tab_all">All</string>
+    <string name="tab_missed">Missed</string>
+    <string name="tab_contacts">Contacts</string>
+    <string name="search_home_hint">Search contacts, names, or numbers</string>
+    <string name="search_recents_hint">Search call history or numbers</string>
+    <string name="empty_recents_title">No Recent Calls</string>
+    <string name="empty_recents_subtitle">Your recent device call log will appear here once calls are made or received.</string>
+    <string name="empty_missed_title">No Missed Calls</string>
+    <string name="empty_missed_subtitle">Missed and declined calls will appear here when they occur.</string>
+    <string name="permission_recents_title">Call History Access</string>
+    <string name="permission_recents_message">Allow access to your device call log when you want to view recent calls and identify unknown numbers.</string>
+    <string name="action_allow_access">Allow Access</string>
+    <string name="action_open_settings">Open Settings</string>
+    <string name="action_not_now">Not Now</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_use_system_dialer">Use System Dialer Instead</string>
+    <string name="cd_open_dialer">Open dialer</string>
+    <string name="cd_app_logo">Smart Contacts logo</string>
+    <string name="cd_profile">Caller protection profile</string>
+    <string name="cd_settings">Open settings</string>
+    <string name="cd_clear_search">Clear search</string>
+
+    <!-- Profile Summary Dialog -->
+    <string name="profile_dialog_title">Smart Contacts Profile</string>
+    <string name="profile_summary_body">Spam Warnings: %1$s\nDefault Phone App: %2$s\nDevice Contacts: %3$s\nRecent Calls: %4$s</string>
+    <string name="profile_status_active">Active</string>
+    <string name="profile_status_paused">Paused</string>
+    <string name="profile_status_yes">Yes</string>
+    <string name="profile_status_no">No</string>
+    <string name="profile_status_locked">Access needed</string>
+    <string name="action_close">Close</string>
+
+    <!-- Contacts Screen -->
+    <string name="search_contacts_hint">Search contacts by name or number</string>
+    <string name="empty_contacts_title">No Device Contacts Found</string>
+    <string name="empty_contacts_subtitle">Contacts saved on this device will appear here. Tap + to create a new contact.</string>
+    <string name="permission_contacts_title">Contacts Access</string>
+    <string name="permission_contacts_message">Allow access to your device contacts to browse, search, and identify callers.</string>
+    <string name="cd_add_contact">Add new contact</string>
+
+    <!-- Dedicated Permission Screen -->
+    <string name="perm_status_granted">Granted</string>
+    <string name="perm_status_required">Permission Required</string>
+    <string name="perm_status_denied">Permission Denied</string>
+    <string name="perm_status_permanently_denied">Permanently Denied</string>
+    <string name="perm_privacy_note">Smart Contacts processes your contacts and call data locally on your device.</string>
+
+    <string name="perm_read_contacts_title">Access Your Contacts</string>
+    <string name="perm_read_contacts_desc">Smart Contacts needs Contacts permission to display your saved contacts, power T9 dialer search, and match caller names.</string>
+    <string name="perm_write_contacts_title">Edit &amp; Delete Contacts</string>
+    <string name="perm_write_contacts_desc">Smart Contacts needs permission to modify or delete contacts saved on your device when you choose to edit or remove a contact.</string>
+    <string name="perm_call_log_title">Access Recent Call History</string>
+    <string name="perm_call_log_desc">As a dialer app, Smart Contacts uses Call Log permission to show incoming, outgoing, and missed calls and match numbers with caller warnings.</string>
+    <string name="perm_call_phone_title">Enable Direct One-Tap Calling</string>
+    <string name="perm_call_phone_desc">Grant Phone permission to place calls directly from Smart Contacts. If you decline, Smart Contacts will safely open your system dialer instead.</string>
+
+    <string name="perm_rationale_denied">You previously declined this permission. Tap Allow Access to review the system prompt again.</string>
+    <string name="perm_rationale_permanently_denied">This permission was permanently denied in Android settings. Tap Open Settings below, go to Permissions, and enable it manually.</string>
+    <string name="perm_rationale_granted">Access is enabled. You can now return and use this feature seamlessly.</string>
+    <string name="perm_call_log_default_dialer_hint">Tip: Setting Smart Contacts as your Default Phone App provides full call log &amp; caller ID eligibility.</string>
+    <string name="perm_call_log_eligible_active">Verified: Smart Contacts is eligible for Call Log access.</string>
+    <string name="perm_call_log_ineligible">Call Log access is currently unavailable because this app is not eligible on this device.</string>
+    <string name="action_set_default_dialer">Set as Default Phone App</string>
+
+    <!-- Dialer Screen -->
+    <string name="dialer_number_hint">Enter phone number</string>
+    <string name="dialer_enable_suggestions">Enable contact suggestions (Contacts permission)</string>
+    <string name="action_save_to_contacts">Save to Contacts</string>
+    <string name="action_call">Call</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_call_number">Call number</string>
+    <string name="msg_enter_valid_number">Enter a phone number to call</string>
+    <string name="msg_no_phone_app">No phone or dialer handler available on this device</string>
+    <string name="dialer_key_1">1</string>
+    <string name="dialer_sub_1">∞</string>
+    <string name="dialer_key_2">2</string>
+    <string name="dialer_sub_2">ABC</string>
+    <string name="dialer_key_3">3</string>
+    <string name="dialer_sub_3">DEF</string>
+    <string name="dialer_key_4">4</string>
+    <string name="dialer_sub_4">GHI</string>
+    <string name="dialer_key_5">5</string>
+    <string name="dialer_sub_5">JKL</string>
+    <string name="dialer_key_6">6</string>
+    <string name="dialer_sub_6">MNO</string>
+    <string name="dialer_key_7">7</string>
+    <string name="dialer_sub_7">PQRS</string>
+    <string name="dialer_key_8">8</string>
+    <string name="dialer_sub_8">TUV</string>
+    <string name="dialer_key_9">9</string>
+    <string name="dialer_sub_9">WXYZ</string>
+    <string name="dialer_key_star">*</string>
+    <string name="dialer_sub_star"> </string>
+    <string name="dialer_key_0">0</string>
+    <string name="dialer_sub_0">+</string>
+    <string name="dialer_key_hash">#</string>
+    <string name="dialer_sub_hash"> </string>
+
+    <!-- Contact Details Screen -->
+    <string name="unknown_caller">Unknown Caller</string>
+    <string name="action_message">Message</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_share">Share</string>
+    <string name="dialog_delete_contact_title">Delete contact?</string>
+    <string name="dialog_delete_contact_message">Remove %1$s from your device contacts? This action cannot be undone.</string>
+    <string name="msg_contact_deleted">Contact deleted from device</string>
+    <string name="msg_contact_delete_failed">Unable to delete this contact</string>
+    <string name="section_caller_protection">Caller Protection</string>
+    <string name="label_mark_spam">Mark as Spam</string>
+    <string name="desc_mark_spam">Flag this number as suspected spam across recents and contacts</string>
+    <string name="label_block_number">Block Number</string>
+    <string name="desc_block_number">Prevent quick call actions and tag calls from this number as blocked</string>
+    <string name="label_favorite_contact">VIP / Favorite</string>
+    <string name="desc_favorite_contact">Highlight this caller in your contacts list</string>
+    <string name="section_call_history_with_contact">Recent Activity</string>
+    <string name="empty_contact_history">No recent calls recorded with this number</string>
+    <string name="badge_spam">SPAM</string>
+    <string name="badge_blocked">BLOCKED</string>
+    <string name="badge_vip">VIP</string>
+    <string name="msg_blocked_call_warning">This number is blocked. Unblock it to place a call.</string>
+
+    <!-- Settings Screen -->
+    <string name="section_caller_id_spam">Caller ID &amp; Spam Protection</string>
+    <string name="setting_spam_detection_title">Smart Spam Warnings</string>
+    <string name="setting_spam_detection_desc">Show spam badges on flagged numbers in recents and dialer</string>
+    <string name="setting_auto_block_title">Auto-Guard Blocked Numbers</string>
+    <string name="setting_auto_block_desc">Confirm before dialing numbers marked as spam or blocked</string>
+    <string name="section_dialer_prefs">Dialer Preferences</string>
+    <string name="setting_direct_calling_title">Direct One-Tap Calling</string>
+    <string name="setting_direct_calling_desc">Place calls immediately (requires Phone permission); when off, opens system dialer</string>
+    <string name="setting_dialpad_tones_title">Dialpad Touch Tones</string>
+    <string name="setting_dialpad_tones_desc">Play DTMF keypad tones when tapping numbers</string>
+    <string name="setting_vibrate_keypress_title">Vibrate on Keypress</string>
+    <string name="setting_vibrate_keypress_desc">Provide tactile feedback when using the dialpad</string>
+    <string name="section_permissions_role">Permissions &amp; Default App</string>
+    <string name="setting_perm_read_contacts_title">Read Contacts</string>
+    <string name="setting_perm_write_contacts_title">Edit &amp; Delete Contacts</string>
+    <string name="setting_perm_call_log_title">Read Call Log</string>
+    <string name="setting_perm_call_phone_title">Direct Calling (Phone)</string>
+    <string name="setting_default_dialer_title">Default Phone App</string>
+    <string name="setting_default_dialer_desc">Set Smart Contacts as your preferred dialer handler</string>
+    <string name="section_data_privacy">Data &amp; Privacy</string>
+    <string name="setting_clear_flags_title">Clear Local Spam &amp; Block List</string>
+    <string name="setting_clear_flags_desc">Remove all locally flagged spam, blocked, and VIP markers</string>
+    <string name="dialog_clear_flags_title">Clear local caller flags?</string>
+    <string name="dialog_clear_flags_message">This resets all spam, blocked, and VIP flags stored in Smart Contacts. Device contacts are untouched.</string>
+    <string name="action_clear">Clear</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="msg_flags_cleared">Local spam, block, and VIP flags cleared</string>
+    <string name="msg_default_dialer_unavailable">Default dialer prompt is not supported on this device</string>
+    <string name="msg_already_default_dialer">Smart Contacts is already the default phone app</string>
+    <string name="setting_version_title">Smart Contacts v1.0</string>
+    <string name="setting_version_desc">Package: com.example.smartcontacts</string>
+
+    <!-- Call Types & Accessibility -->
+    <string name="call_type_incoming">Incoming</string>
+    <string name="call_type_outgoing">Outgoing</string>
+    <string name="call_type_missed">Missed</string>
+    <string name="call_type_rejected">Rejected</string>
+    <string name="call_type_blocked">Blocked</string>
+    <string name="cd_quick_call">Quick call</string>
+    <string name="cd_call_type_icon">Call direction</string>
+    <string name="cd_navigate_back">Navigate back</string>
+</resources>
