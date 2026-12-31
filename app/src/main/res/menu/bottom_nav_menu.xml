@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/nav_recents"
-        android:icon="@drawable/ic_nav_recents"
-        android:title="@string/nav_recents" />
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/nav_home" />
     <item
         android:id="@+id/nav_contacts"
         android:icon="@drawable/ic_nav_contacts"
         android:title="@string/nav_contacts" />
     <item
-        android:id="@+id/nav_dialer"
+        android:id="@+id/nav_keypad"
         android:icon="@drawable/ic_nav_dialer"
-        android:title="@string/nav_dialer" />
+        android:title="@string/nav_keypad" />
     <item
         android:id="@+id/nav_settings"
         android:icon="@drawable/ic_nav_settings"

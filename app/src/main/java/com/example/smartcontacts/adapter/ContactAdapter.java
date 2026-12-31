@@ -1,6 +1,7 @@
 package com.example.smartcontacts.adapter;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,11 +15,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.smartcontacts.R;
 import com.example.smartcontacts.databinding.ItemContactBinding;
 import com.example.smartcontacts.model.ContactModel;
+import com.example.smartcontacts.util.ContactPhotoLoader;
 
 import java.util.Objects;
 
 /**
- * RecyclerView adapter for displaying device contacts with caller-protection badges.
+ * RecyclerView adapter for displaying real device contacts with circular photos
+ * or initials fallback, phone number, email, and caller-protection badges.
  */
 public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.ContactViewHolder> {
 
@@ -42,6 +45,8 @@ public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.Con
                 public boolean areContentsTheSame(@NonNull ContactModel oldItem, @NonNull ContactModel newItem) {
                     return Objects.equals(oldItem.getName(), newItem.getName())
                             && Objects.equals(oldItem.getPhoneNumber(), newItem.getPhoneNumber())
+                            && Objects.equals(oldItem.getEmail(), newItem.getEmail())
+                            && Objects.equals(oldItem.getPhotoUri(), newItem.getPhotoUri())
                             && oldItem.isSpam() == newItem.isSpam()
                             && oldItem.isBlocked() == newItem.isBlocked()
                             && oldItem.isStarred() == newItem.isStarred();
@@ -76,13 +81,26 @@ public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.Con
 
         void bind(@NonNull ContactModel contact) {
             Context context = binding.getRoot().getContext();
-            String displayName = contact.getName().isEmpty()
-                    ? contact.getPhoneNumber()
-                    : contact.getName();
+            String displayName = contact.getDisplayName();
 
             binding.tvContactName.setText(displayName);
+
+            boolean hasPhone = !TextUtils.isEmpty(contact.getPhoneNumber());
+            binding.tvContactPhone.setVisibility(hasPhone ? View.VISIBLE : View.GONE);
             binding.tvContactPhone.setText(contact.getPhoneNumber());
+            binding.btnQuickCall.setVisibility(hasPhone ? View.VISIBLE : View.GONE);
+
+            boolean hasEmail = !TextUtils.isEmpty(contact.getEmail());
+            binding.tvContactEmail.setVisibility(hasEmail ? View.VISIBLE : View.GONE);
+            binding.tvContactEmail.setText(contact.getEmail());
+
             binding.tvContactInitials.setText(contact.getInitials());
+            ContactPhotoLoader.load(
+                    context,
+                    contact.getPhotoUri(),
+                    binding.ivContactPhoto,
+                    binding.tvContactInitials
+            );
 
             if (contact.isBlocked()) {
                 binding.tvContactBadge.setVisibility(View.VISIBLE);

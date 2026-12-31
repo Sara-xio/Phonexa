@@ -28,6 +28,7 @@ import com.example.smartcontacts.adapter.ContactAdapter;
 import com.example.smartcontacts.databinding.ActivityDialerBinding;
 import com.example.smartcontacts.model.ContactModel;
 import com.example.smartcontacts.repository.ContactRepository;
+import com.example.smartcontacts.util.NavigationHelper;
 import com.example.smartcontacts.util.PermissionManager;
 import com.example.smartcontacts.util.PermissionManager.PermissionState;
 import com.example.smartcontacts.util.PermissionManager.PermissionType;
@@ -89,6 +90,7 @@ public class DialerActivity extends AppCompatActivity
         setupKeypad();
         setupActions();
         setupBottomNavigation();
+        NavigationHelper.setupBackToHome(this);
         handleDialIntent(getIntent());
     }
 
@@ -102,7 +104,7 @@ public class DialerActivity extends AppCompatActivity
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_dialer);
+        NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_keypad);
         loadContactSuggestionsIfGranted();
     }
 
@@ -258,29 +260,12 @@ public class DialerActivity extends AppCompatActivity
     }
 
     private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_dialer);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_dialer) {
-                return true;
-            } else if (itemId == R.id.nav_recents) {
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_contacts) {
-                Intent intent = new Intent(this, ContactsActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                Intent intent = new Intent(this, SettingsActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            }
-            return false;
-        });
+        NavigationHelper.setupBottomNavigation(
+                this,
+                binding.bottomNav,
+                R.id.nav_keypad,
+                () -> binding.rvDialerSuggestions.smoothScrollToPosition(0)
+        );
     }
 
     private void updateDialerState() {
@@ -299,10 +284,13 @@ public class DialerActivity extends AppCompatActivity
     @Override
     public void onContactClick(@NonNull ContactModel contact) {
         Intent intent = new Intent(this, ContactDetailsActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_ID, contact.getId());
         intent.putExtra(ContactDetailsActivity.EXTRA_LOOKUP_KEY, contact.getLookupKey());
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_NAME, contact.getName());
         intent.putExtra(ContactDetailsActivity.EXTRA_PHONE_NUMBER, contact.getPhoneNumber());
+        intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_EMAIL, contact.getEmail());
+        intent.putExtra(ContactDetailsActivity.EXTRA_PHOTO_URI, contact.getPhotoUri());
         startActivity(intent);
     }
 

@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -25,6 +26,7 @@ import com.example.smartcontacts.databinding.ActivityMainBinding;
 import com.example.smartcontacts.model.CallHistoryModel;
 import com.example.smartcontacts.model.ContactModel;
 import com.example.smartcontacts.repository.ContactRepository;
+import com.example.smartcontacts.util.NavigationHelper;
 import com.example.smartcontacts.util.PermissionManager;
 import com.example.smartcontacts.util.PermissionManager.PermissionState;
 import com.example.smartcontacts.util.PermissionManager.PermissionType;
@@ -55,6 +57,7 @@ public class MainActivity extends AppCompatActivity
     private final List<ContactModel> allContacts = new ArrayList<>();
     private int activeTab = TAB_ALL;
     private String pendingCallNumber;
+    private OnBackPressedCallback homeTabBackCallback;
 
     private final ActivityResultLauncher<Intent> permissionScreenLauncher =
             registerForActivityResult(
@@ -104,12 +107,13 @@ public class MainActivity extends AppCompatActivity
         setupTabs();
         setupActions();
         setupBottomNavigation();
+        setupBackNavigation();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_recents);
+        NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_home);
         refreshActiveTab();
     }
 
@@ -148,6 +152,9 @@ public class MainActivity extends AppCompatActivity
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 activeTab = tab.getPosition();
+                if (homeTabBackCallback != null) {
+                    homeTabBackCallback.setEnabled(activeTab != TAB_ALL);
+                }
                 refreshActiveTab();
             }
 
@@ -167,41 +174,36 @@ public class MainActivity extends AppCompatActivity
         binding.btnSettings.setOnClickListener(v -> openSettingsScreen());
         binding.btnGrantPermissions.setOnClickListener(v -> openContextualPermissionScreen());
         binding.swipeRefresh.setOnRefreshListener(this::refreshActiveTab);
-        binding.fabOpenDialer.setOnClickListener(v -> {
-            Intent intent = new Intent(this, DialerActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-            startActivity(intent);
-        });
+        binding.fabOpenDialer.setOnClickListener(v -> NavigationHelper.openDialer(this));
     }
 
     private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_recents);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_recents) {
-                return true;
-            } else if (itemId == R.id.nav_contacts) {
-                Intent intent = new Intent(this, ContactsActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_dialer) {
-                Intent intent = new Intent(this, DialerActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_settings) {
-                openSettingsScreen();
-                return true;
+        NavigationHelper.setupBottomNavigation(
+                this,
+                binding.bottomNav,
+                R.id.nav_home,
+                () -> binding.rvCallHistory.smoothScrollToPosition(0)
+        );
+    }
+
+    private void setupBackNavigation() {
+        homeTabBackCallback = new OnBackPressedCallback(activeTab != TAB_ALL) {
+            @Override
+            public void handleOnBackPressed() {
+                TabLayout.Tab allTab = binding.tabLayoutHome.getTabAt(TAB_ALL);
+                if (allTab != null) {
+                    allTab.select();
+                } else {
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
             }
-            return false;
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, homeTabBackCallback);
     }
 
     private void openSettingsScreen() {
-        Intent intent = new Intent(this, SettingsActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-        startActivity(intent);
+        NavigationHelper.openSettings(this);
     }
 
     private void openContextualPermissionScreen() {
@@ -405,6 +407,7 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onCallItemClick(@NonNull CallHistoryModel callItem) {
         Intent intent = new Intent(this, ContactDetailsActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_ID, callItem.getContactId());
         intent.putExtra(ContactDetailsActivity.EXTRA_LOOKUP_KEY, callItem.getLookupKey());
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_NAME, callItem.getContactName());
@@ -420,10 +423,13 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onContactClick(@NonNull ContactModel contact) {
         Intent intent = new Intent(this, ContactDetailsActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_ID, contact.getId());
         intent.putExtra(ContactDetailsActivity.EXTRA_LOOKUP_KEY, contact.getLookupKey());
         intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_NAME, contact.getName());
         intent.putExtra(ContactDetailsActivity.EXTRA_PHONE_NUMBER, contact.getPhoneNumber());
+        intent.putExtra(ContactDetailsActivity.EXTRA_CONTACT_EMAIL, contact.getEmail());
+        intent.putExtra(ContactDetailsActivity.EXTRA_PHOTO_URI, contact.getPhotoUri());
         startActivity(intent);
     }
 

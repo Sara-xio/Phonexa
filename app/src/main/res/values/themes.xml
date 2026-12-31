@@ -19,6 +19,15 @@
 
     <style name="Theme.SmartContacts" parent="Base.Theme.SmartContacts" />
 
+    <style name="ShapeAppearance.SmartContacts.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.SmartContacts.BottomNav.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorPrimaryContainer</item>
+    </style>
+
     <style name="Widget.SmartContacts.DialpadButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">64dp</item>

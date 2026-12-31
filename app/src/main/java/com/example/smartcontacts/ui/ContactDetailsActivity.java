@@ -24,6 +24,7 @@ import com.example.smartcontacts.adapter.CallHistoryAdapter;
 import com.example.smartcontacts.databinding.ActivityContactDetailsBinding;
 import com.example.smartcontacts.model.CallHistoryModel;
 import com.example.smartcontacts.repository.ContactRepository;
+import com.example.smartcontacts.util.ContactPhotoLoader;
 import com.example.smartcontacts.util.PermissionManager;
 import com.example.smartcontacts.util.PermissionManager.PermissionState;
 import com.example.smartcontacts.util.PermissionManager.PermissionType;
@@ -40,6 +41,8 @@ public class ContactDetailsActivity extends AppCompatActivity
     public static final String EXTRA_LOOKUP_KEY = "extra_lookup_key";
     public static final String EXTRA_CONTACT_NAME = "extra_contact_name";
     public static final String EXTRA_PHONE_NUMBER = "extra_phone_number";
+    public static final String EXTRA_CONTACT_EMAIL = "extra_contact_email";
+    public static final String EXTRA_PHOTO_URI = "extra_photo_uri";
 
     private enum PendingWriteAction {
         NONE,
@@ -55,6 +58,8 @@ public class ContactDetailsActivity extends AppCompatActivity
     private String lookupKey = "";
     private String contactName = "";
     private String phoneNumber = "";
+    private String contactEmail = "";
+    private String photoUri = "";
     private boolean suppressSwitchListeners = false;
     private PendingWriteAction pendingWriteAction = PendingWriteAction.NONE;
     private String pendingCallNumber;
@@ -122,14 +127,19 @@ public class ContactDetailsActivity extends AppCompatActivity
         String extraLookup = intent.getStringExtra(EXTRA_LOOKUP_KEY);
         String extraName = intent.getStringExtra(EXTRA_CONTACT_NAME);
         String extraPhone = intent.getStringExtra(EXTRA_PHONE_NUMBER);
+        String extraEmail = intent.getStringExtra(EXTRA_CONTACT_EMAIL);
+        String extraPhoto = intent.getStringExtra(EXTRA_PHOTO_URI);
 
         lookupKey = extraLookup != null ? extraLookup : "";
         contactName = extraName != null ? extraName : "";
         phoneNumber = extraPhone != null ? extraPhone : "";
+        contactEmail = extraEmail != null ? extraEmail : "";
+        photoUri = extraPhoto != null ? extraPhoto : "";
     }
 
     private void setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
     }
 
     private void setupRecyclerView() {
@@ -140,6 +150,16 @@ public class ContactDetailsActivity extends AppCompatActivity
 
     private void setupButtons() {
         binding.btnActionCall.setOnClickListener(v -> dispatchCall(phoneNumber));
+
+        binding.tvDetailEmail.setOnClickListener(v -> {
+            if (!TextUtils.isEmpty(contactEmail)) {
+                Intent emailIntent = new Intent(Intent.ACTION_SENDTO,
+                        Uri.parse("mailto:" + Uri.encode(contactEmail)));
+                if (emailIntent.resolveActivity(getPackageManager()) != null) {
+                    startActivity(emailIntent);
+                }
+            }
+        });
 
         binding.btnActionMessage.setOnClickListener(v -> {
             if (TextUtils.isEmpty(phoneNumber)) {
@@ -277,6 +297,8 @@ public class ContactDetailsActivity extends AppCompatActivity
                     contactId = contact.getId();
                     lookupKey = contact.getLookupKey();
                     contactName = contact.getName();
+                    contactEmail = contact.getEmail();
+                    photoUri = contact.getPhotoUri() != null ? contact.getPhotoUri() : "";
                 }
                 bindHeader();
             });
@@ -287,6 +309,18 @@ public class ContactDetailsActivity extends AppCompatActivity
                         history.isEmpty() ? View.VISIBLE : View.GONE
                 );
             });
+        } else if (contactId > 0) {
+            repository.findContactById(contactId, contact -> {
+                if (contact != null) {
+                    lookupKey = contact.getLookupKey();
+                    contactName = contact.getName();
+                    phoneNumber = contact.getPhoneNumber();
+                    contactEmail = contact.getEmail();
+                    photoUri = contact.getPhotoUri() != null ? contact.getPhotoUri() : "";
+                }
+                bindHeader();
+            });
+            binding.tvEmptyContactHistory.setVisibility(View.VISIBLE);
         } else {
             bindHeader();
             binding.tvEmptyContactHistory.setVisibility(View.VISIBLE);
@@ -299,8 +333,12 @@ public class ContactDetailsActivity extends AppCompatActivity
                 : getString(R.string.unknown_caller);
 
         binding.tvDetailName.setText(displayName);
+        binding.tvDetailPhone.setVisibility(TextUtils.isEmpty(phoneNumber) ? View.GONE : View.VISIBLE);
         binding.tvDetailPhone.setText(phoneNumber);
+        binding.tvDetailEmail.setVisibility(TextUtils.isEmpty(contactEmail) ? View.GONE : View.VISIBLE);
+        binding.tvDetailEmail.setText(contactEmail);
         binding.tvAvatarInitials.setText(extractInitials(contactName));
+        ContactPhotoLoader.load(this, photoUri, binding.ivDetailPhoto, binding.tvAvatarInitials);
 
         boolean isSavedContact = contactId > 0 && !TextUtils.isEmpty(lookupKey);
         binding.btnActionEditOrSave.setText(

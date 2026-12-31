@@ -78,7 +78,8 @@ public class PermissionsActivity extends AppCompatActivity {
         permissionType = PermissionType.fromName(
                 getIntent().getStringExtra(EXTRA_PERMISSION_TYPE));
 
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
         setupButtons();
         bindPermissionMetadata();
     }

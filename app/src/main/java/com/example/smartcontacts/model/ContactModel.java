@@ -2,14 +2,19 @@ package com.example.smartcontacts.model;
 
 import android.text.TextUtils;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
 /**
- * Represents a real device contact enriched with local caller protection metadata.
+ * Represents a real device contact retrieved from ContactsContract,
+ * enriched with local caller protection metadata.
  */
 public class ContactModel {
     private final long id;
     private final String lookupKey;
     private final String name;
     private final String phoneNumber;
+    private final String email;
     private final String photoUri;
     private boolean starred;
     private boolean spam;
@@ -17,10 +22,11 @@ public class ContactModel {
 
     public ContactModel(
             long id,
-            String lookupKey,
-            String name,
-            String phoneNumber,
-            String photoUri,
+            @Nullable String lookupKey,
+            @Nullable String name,
+            @Nullable String phoneNumber,
+            @Nullable String email,
+            @Nullable String photoUri,
             boolean starred,
             boolean spam,
             boolean blocked
@@ -29,6 +35,7 @@ public class ContactModel {
         this.lookupKey = lookupKey != null ? lookupKey : "";
         this.name = name != null ? name : "";
         this.phoneNumber = phoneNumber != null ? phoneNumber : "";
+        this.email = email != null ? email : "";
         this.photoUri = photoUri;
         this.starred = starred;
         this.spam = spam;
@@ -39,18 +46,27 @@ public class ContactModel {
         return id;
     }
 
+    @NonNull
     public String getLookupKey() {
         return lookupKey;
     }
 
+    @NonNull
     public String getName() {
         return name;
     }
 
+    @NonNull
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
+    @NonNull
+    public String getEmail() {
+        return email;
+    }
+
+    @Nullable
     public String getPhotoUri() {
         return photoUri;
     }
@@ -79,20 +95,35 @@ public class ContactModel {
         this.blocked = blocked;
     }
 
+    @NonNull
+    public String getDisplayName() {
+        if (!TextUtils.isEmpty(name)) {
+            return name;
+        }
+        if (!TextUtils.isEmpty(phoneNumber)) {
+            return phoneNumber;
+        }
+        if (!TextUtils.isEmpty(email)) {
+            return email;
+        }
+        return "";
+    }
+
+    @NonNull
     public String getInitials() {
-        if (TextUtils.isEmpty(name)) {
-            return "#";
+        String source = !TextUtils.isEmpty(name) ? name.trim() : "";
+        if (!source.isEmpty()) {
+            String[] parts = source.split("\\s+");
+            if (parts.length == 1) {
+                return String.valueOf(Character.toUpperCase(parts[0].charAt(0)));
+            }
+            char first = Character.toUpperCase(parts[0].charAt(0));
+            char last = Character.toUpperCase(parts[parts.length - 1].charAt(0));
+            return "" + first + last;
         }
-        String trimmed = name.trim();
-        if (trimmed.isEmpty()) {
-            return "#";
+        if (!TextUtils.isEmpty(email)) {
+            return String.valueOf(Character.toUpperCase(email.trim().charAt(0)));
         }
-        String[] parts = trimmed.split("\\s+");
-        if (parts.length == 1) {
-            return String.valueOf(Character.toUpperCase(parts[0].charAt(0)));
-        }
-        char first = Character.toUpperCase(parts[0].charAt(0));
-        char last = Character.toUpperCase(parts[parts.length - 1].charAt(0));
-        return "" + first + last;
+        return "#";
     }
 }

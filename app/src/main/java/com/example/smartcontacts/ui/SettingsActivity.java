@@ -18,6 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.smartcontacts.R;
 import com.example.smartcontacts.databinding.ActivitySettingsBinding;
 import com.example.smartcontacts.repository.ContactRepository;
+import com.example.smartcontacts.util.NavigationHelper;
 import com.example.smartcontacts.util.PermissionManager;
 import com.example.smartcontacts.util.PermissionManager.PermissionState;
 import com.example.smartcontacts.util.PermissionManager.PermissionType;
@@ -63,17 +64,19 @@ public class SettingsActivity extends AppCompatActivity {
         setupSwitches();
         setupRows();
         setupBottomNavigation();
+        NavigationHelper.setupBackToHome(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        binding.bottomNav.setSelectedItemId(R.id.nav_settings);
+        NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_settings);
         refreshPermissionStatuses();
     }
 
     private void setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener(v -> finish());
+        binding.toolbar.setNavigationOnClickListener(
+                v -> getOnBackPressedDispatcher().onBackPressed());
     }
 
     private void setupSwitches() {
@@ -185,28 +188,6 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        binding.bottomNav.setSelectedItemId(R.id.nav_settings);
-        binding.bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_settings) {
-                return true;
-            } else if (itemId == R.id.nav_recents) {
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_contacts) {
-                Intent intent = new Intent(this, ContactsActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            } else if (itemId == R.id.nav_dialer) {
-                Intent intent = new Intent(this, DialerActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
-                startActivity(intent);
-                return true;
-            }
-            return false;
-        });
+        NavigationHelper.setupBottomNavigation(this, binding.bottomNav, R.id.nav_settings);
     }
 }

@@ -21,15 +21,29 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
-        <TextView
-            android:id="@+id/tvContactInitials"
-            android:layout_width="46dp"
-            android:layout_height="46dp"
-            android:background="@drawable/bg_avatar_circle"
-            android:gravity="center"
-            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-            android:textColor="?attr/colorOnPrimaryContainer"
-            tools:text="A" />
+        <FrameLayout
+            android:layout_width="48dp"
+            android:layout_height="48dp">
+
+            <TextView
+                android:id="@+id/tvContactInitials"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_avatar_circle"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                tools:text="A" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivContactPhoto"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:visibility="gone"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.SmartContacts.Circle" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
@@ -53,7 +67,7 @@
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                     android:textColor="?attr/colorOnSurface"
-                    tools:text="Alex Morgan" />
+                    tools:text="Contact Name" />
 
                 <TextView
                     android:id="@+id/tvContactBadge"
@@ -66,7 +80,7 @@
                     android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
                     android:textColor="@color/spam_red"
                     android:visibility="gone"
-                    tools:text="SPAM"
+                    tools:text="VIP"
                     tools:visibility="visible" />
             </LinearLayout>
 
@@ -79,7 +93,20 @@
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="+1 555 234 5678" />
+                tools:text="Phone number" />
+
+            <TextView
+                android:id="@+id/tvContactEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone"
+                tools:text="Email address"
+                tools:visibility="visible" />
         </LinearLayout>
 
         <ImageButton
