@@ -21,7 +21,8 @@ import java.util.Objects;
 
 /**
  * RecyclerView adapter for displaying real device contacts with circular photos
- * or initials fallback, phone number, email, and caller-protection badges.
+ * or initials fallback, name, and caller-protection badges. Phone numbers remain
+ * available on {@link ContactModel} for search, calling, and contact details.
  */
 public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.ContactViewHolder> {
 
@@ -32,19 +33,21 @@ public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.Con
     }
 
     private final OnContactInteractionListener listener;
+    private boolean showPhotos = true;
+    private boolean showEmails = false;
 
     private static final DiffUtil.ItemCallback<ContactModel> DIFF_CALLBACK =
             new DiffUtil.ItemCallback<ContactModel>() {
                 @Override
                 public boolean areItemsTheSame(@NonNull ContactModel oldItem, @NonNull ContactModel newItem) {
-                    return oldItem.getId() == newItem.getId()
-                            && Objects.equals(oldItem.getPhoneNumber(), newItem.getPhoneNumber());
+                    return oldItem.getId() == newItem.getId();
                 }
 
                 @Override
                 public boolean areContentsTheSame(@NonNull ContactModel oldItem, @NonNull ContactModel newItem) {
                     return Objects.equals(oldItem.getName(), newItem.getName())
                             && Objects.equals(oldItem.getPhoneNumber(), newItem.getPhoneNumber())
+                            && Objects.equals(oldItem.getPhoneNumbers(), newItem.getPhoneNumbers())
                             && Objects.equals(oldItem.getEmail(), newItem.getEmail())
                             && Objects.equals(oldItem.getPhotoUri(), newItem.getPhotoUri())
                             && oldItem.isSpam() == newItem.isSpam()
@@ -56,6 +59,14 @@ public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.Con
     public ContactAdapter(@NonNull OnContactInteractionListener listener) {
         super(DIFF_CALLBACK);
         this.listener = listener;
+    }
+
+    public void setDisplayOptions(boolean showPhotos, boolean showEmails) {
+        if (this.showPhotos != showPhotos || this.showEmails != showEmails) {
+            this.showPhotos = showPhotos;
+            this.showEmails = showEmails;
+            notifyItemRangeChanged(0, getItemCount());
+        }
     }
 
     @NonNull
@@ -86,21 +97,30 @@ public class ContactAdapter extends ListAdapter<ContactModel, ContactAdapter.Con
             binding.tvContactName.setText(displayName);
 
             boolean hasPhone = !TextUtils.isEmpty(contact.getPhoneNumber());
-            binding.tvContactPhone.setVisibility(hasPhone ? View.VISIBLE : View.GONE);
-            binding.tvContactPhone.setText(contact.getPhoneNumber());
+            binding.tvContactPhone.setVisibility(View.GONE);
+            binding.tvContactPhone.setText("");
             binding.btnQuickCall.setVisibility(hasPhone ? View.VISIBLE : View.GONE);
 
-            boolean hasEmail = !TextUtils.isEmpty(contact.getEmail());
+            boolean hasEmail = showEmails && !TextUtils.isEmpty(contact.getEmail());
             binding.tvContactEmail.setVisibility(hasEmail ? View.VISIBLE : View.GONE);
             binding.tvContactEmail.setText(contact.getEmail());
 
             binding.tvContactInitials.setText(contact.getInitials());
-            ContactPhotoLoader.load(
-                    context,
-                    contact.getPhotoUri(),
-                    binding.ivContactPhoto,
-                    binding.tvContactInitials
-            );
+            if (showPhotos) {
+                ContactPhotoLoader.load(
+                        context,
+                        contact.getPhotoUri(),
+                        binding.ivContactPhoto,
+                        binding.tvContactInitials
+                );
+            } else {
+                ContactPhotoLoader.load(
+                        context,
+                        null,
+                        binding.ivContactPhoto,
+                        binding.tvContactInitials
+                );
+            }
 
             if (contact.isBlocked()) {
                 binding.tvContactBadge.setVisibility(View.VISIBLE);

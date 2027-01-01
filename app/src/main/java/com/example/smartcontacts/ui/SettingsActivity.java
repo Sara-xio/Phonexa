@@ -9,11 +9,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.smartcontacts.R;
 import com.example.smartcontacts.databinding.ActivitySettingsBinding;
@@ -25,25 +27,27 @@ import com.example.smartcontacts.util.PermissionManager.PermissionType;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 /**
- * Manages Smart Contacts preferences, individual runtime permissions,
- * default dialer role, and local caller-protection flags.
+ * Professional Settings screen managing Appearance (Light / Dark / System mode),
+ * Blocked Contacts, Calling Preferences, Contact Display Settings, Permission
+ * Management, Privacy Information, and About Application details.
  */
 public class SettingsActivity extends AppCompatActivity {
 
     private ActivitySettingsBinding binding;
     private ContactRepository repository;
     private boolean suppressDirectCallListener = false;
+    private boolean suppressThemeListener = false;
 
     private final ActivityResultLauncher<Intent> permissionScreenLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
-                    result -> refreshPermissionStatuses()
+                    result -> refreshStatuses()
             );
 
     private final ActivityResultLauncher<Intent> defaultDialerLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
-                    result -> refreshPermissionStatuses()
+                    result -> refreshStatuses()
             );
 
     @Override
@@ -53,14 +57,25 @@ public class SettingsActivity extends AppCompatActivity {
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+
+        final int headerTopBase = binding.headerContainer.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            binding.headerContainer.setPadding(
+                    binding.headerContainer.getPaddingLeft(),
+                    headerTopBase + systemBars.top,
+                    binding.headerContainer.getPaddingRight(),
+                    binding.headerContainer.getPaddingBottom()
+            );
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
             return insets;
         });
 
         repository = new ContactRepository(this);
-        setupToolbar();
+        setupThemeToggle();
         setupSwitches();
         setupRows();
         setupBottomNavigation();
@@ -71,12 +86,36 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_settings);
-        refreshPermissionStatuses();
+        refreshStatuses();
     }
 
-    private void setupToolbar() {
-        binding.toolbar.setNavigationOnClickListener(
-                v -> getOnBackPressedDispatcher().onBackPressed());
+    private void setupThemeToggle() {
+        suppressThemeListener = true;
+        int currentMode = repository.getThemeMode();
+        if (currentMode == AppCompatDelegate.MODE_NIGHT_NO) {
+            binding.toggleThemeMode.check(R.id.btnThemeLight);
+        } else if (currentMode == AppCompatDelegate.MODE_NIGHT_YES) {
+            binding.toggleThemeMode.check(R.id.btnThemeDark);
+        } else {
+            binding.toggleThemeMode.check(R.id.btnThemeSystem);
+        }
+        suppressThemeListener = false;
+
+        binding.toggleThemeMode.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked || suppressThemeListener) return;
+            int targetMode;
+            if (checkedId == R.id.btnThemeLight) {
+                targetMode = AppCompatDelegate.MODE_NIGHT_NO;
+            } else if (checkedId == R.id.btnThemeDark) {
+                targetMode = AppCompatDelegate.MODE_NIGHT_YES;
+            } else {
+                targetMode = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
+            }
+            if (repository.getThemeMode() != targetMode) {
+                repository.setThemeMode(targetMode);
+                AppCompatDelegate.setDefaultNightMode(targetMode);
+            }
+        });
     }
 
     private void setupSwitches() {
@@ -84,6 +123,9 @@ public class SettingsActivity extends AppCompatActivity {
         binding.switchAutoGuardBlocked.setChecked(repository.isAutoGuardBlockedEnabled());
         binding.switchDialpadTones.setChecked(repository.isDialpadTonesEnabled());
         binding.switchVibrateKeypress.setChecked(repository.isVibrateOnKeypressEnabled());
+        binding.switchShowPhotos.setChecked(repository.isShowContactPhotosEnabled());
+        binding.switchShowEmails.setChecked(repository.isShowEmailsInListEnabled());
+        binding.switchSortLastName.setChecked(repository.isSortByLastNameEnabled());
 
         binding.switchSpamWarnings.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> repository.setSpamWarningsEnabled(isChecked));
@@ -93,6 +135,12 @@ public class SettingsActivity extends AppCompatActivity {
                 (buttonView, isChecked) -> repository.setDialpadTonesEnabled(isChecked));
         binding.switchVibrateKeypress.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> repository.setVibrateOnKeypressEnabled(isChecked));
+        binding.switchShowPhotos.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> repository.setShowContactPhotosEnabled(isChecked));
+        binding.switchShowEmails.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> repository.setShowEmailsInListEnabled(isChecked));
+        binding.switchSortLastName.setOnCheckedChangeListener(
+                (buttonView, isChecked) -> repository.setSortByLastNameEnabled(isChecked));
 
         binding.switchDirectCalling.setOnCheckedChangeListener((buttonView, isChecked) -> {
             if (suppressDirectCallListener) return;
@@ -104,6 +152,12 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void setupRows() {
+        binding.rowBlockedList.setOnClickListener(v -> {
+            Intent intent = new Intent(this, BlockedContactsActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+        });
+
         binding.rowPermReadContacts.setOnClickListener(
                 v -> openPermissionScreen(PermissionType.READ_CONTACTS));
         binding.rowPermWriteContacts.setOnClickListener(
@@ -115,15 +169,30 @@ public class SettingsActivity extends AppCompatActivity {
 
         binding.rowDefaultDialer.setOnClickListener(v -> promptDefaultDialer());
 
+        binding.rowPrivacyInfo.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_privacy_title)
+                        .setMessage(R.string.dialog_privacy_message)
+                        .setPositiveButton(R.string.action_close, null)
+                        .show());
+
         binding.rowClearFlags.setOnClickListener(v ->
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.dialog_clear_flags_title)
                         .setMessage(R.string.dialog_clear_flags_message)
                         .setPositiveButton(R.string.action_clear, (dialog, which) -> {
                             repository.clearAllCallerFlags();
+                            refreshBlockedCount();
                             Toast.makeText(this, R.string.msg_flags_cleared, Toast.LENGTH_SHORT).show();
                         })
                         .setNegativeButton(R.string.action_cancel, null)
+                        .show());
+
+        binding.rowAboutApp.setOnClickListener(v ->
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_about_title)
+                        .setMessage(R.string.dialog_about_message)
+                        .setPositiveButton(R.string.action_close, null)
                         .show());
     }
 
@@ -146,7 +215,7 @@ public class SettingsActivity extends AppCompatActivity {
         }
     }
 
-    private void refreshPermissionStatuses() {
+    private void refreshStatuses() {
         suppressDirectCallListener = true;
         binding.switchDirectCalling.setChecked(
                 repository.isDirectCallingEnabled() && repository.hasCallPhonePermission());
@@ -162,6 +231,17 @@ public class SettingsActivity extends AppCompatActivity {
                     ContextCompat.getColor(this, R.color.warning_amber));
         }
         bindStatusLabel(binding.tvPermCallPhoneStatus, PermissionType.CALL_PHONE);
+        refreshBlockedCount();
+    }
+
+    private void refreshBlockedCount() {
+        int count = repository.getBlockedCount();
+        if (count == 0) {
+            binding.tvBlockedListCount.setText(R.string.setting_blocked_list_empty);
+        } else {
+            binding.tvBlockedListCount.setText(getResources().getQuantityString(
+                    R.plurals.setting_blocked_list_count, count, count));
+        }
     }
 
     private void bindStatusLabel(@NonNull TextView label, @NonNull PermissionType type) {

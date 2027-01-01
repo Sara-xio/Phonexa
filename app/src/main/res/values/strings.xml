@@ -1,16 +1,17 @@
 <resources>
-    <string name="app_name">Smart Contacts</string>
+    <string name="app_name">Phonexa</string>
 
     <!-- Navigation & Screen Titles -->
     <string name="nav_home">Home</string>
     <string name="nav_contacts">Contacts</string>
     <string name="nav_keypad">Keypad</string>
     <string name="nav_settings">Settings</string>
-    <string name="title_recents">Smart Contacts</string>
+    <string name="title_recents">Phonexa</string>
     <string name="title_contacts">Contacts</string>
     <string name="title_dialer">Dialer</string>
-    <string name="title_contact_details">Caller Details</string>
+    <string name="title_contact_details">Contact Profile</string>
     <string name="title_settings">Settings</string>
+    <string name="title_blocked_list">Blocked Numbers</string>
     <string name="title_permissions">App Access</string>
 
     <!-- Home / Recents Screen -->
@@ -32,13 +33,13 @@
     <string name="action_continue">Continue</string>
     <string name="action_use_system_dialer">Use System Dialer Instead</string>
     <string name="cd_open_dialer">Open dialer</string>
-    <string name="cd_app_logo">Smart Contacts logo</string>
+    <string name="cd_app_logo">Phonexa logo</string>
     <string name="cd_profile">Caller protection profile</string>
     <string name="cd_settings">Open settings</string>
     <string name="cd_clear_search">Clear search</string>
 
     <!-- Profile Summary Dialog -->
-    <string name="profile_dialog_title">Smart Contacts Profile</string>
+    <string name="profile_dialog_title">Phonexa Profile</string>
     <string name="profile_summary_body">Spam Warnings: %1$s\nDefault Phone App: %2$s\nDevice Contacts: %3$s\nRecent Calls: %4$s</string>
     <string name="profile_status_active">Active</string>
     <string name="profile_status_paused">Paused</string>
@@ -48,9 +49,13 @@
     <string name="action_close">Close</string>
 
     <!-- Contacts Screen -->
+    <string name="contacts_subtitle">Device directory • Sorted alphabetically</string>
     <string name="search_contacts_hint">Search contacts by name or number</string>
     <string name="empty_contacts_title">No Device Contacts Found</string>
     <string name="empty_contacts_subtitle">Contacts saved on this device will appear here. Tap + to create a new contact.</string>
+    <string name="empty_search_title">No Results Found</string>
+    <string name="empty_search_subtitle">No results match \"%1$s\". Try a different name or phone number.</string>
+    <string name="action_clear_search">Clear Search</string>
     <string name="permission_contacts_title">Contacts Access</string>
     <string name="permission_contacts_message">Allow access to your device contacts to browse, search, and identify callers.</string>
     <string name="cd_add_contact">Add new contact</string>
@@ -60,33 +65,40 @@
     <string name="perm_status_required">Permission Required</string>
     <string name="perm_status_denied">Permission Denied</string>
     <string name="perm_status_permanently_denied">Permanently Denied</string>
-    <string name="perm_privacy_note">Smart Contacts processes your contacts and call data locally on your device.</string>
+    <string name="perm_privacy_note">Phonexa processes your contacts and call data locally on your device.</string>
 
     <string name="perm_read_contacts_title">Access Your Contacts</string>
-    <string name="perm_read_contacts_desc">Smart Contacts needs Contacts permission to display your saved contacts, power T9 dialer search, and match caller names.</string>
+    <string name="perm_read_contacts_desc">Phonexa needs Contacts permission to display your saved contacts, power T9 dialer search, and match caller names.</string>
     <string name="perm_write_contacts_title">Edit &amp; Delete Contacts</string>
-    <string name="perm_write_contacts_desc">Smart Contacts needs permission to modify or delete contacts saved on your device when you choose to edit or remove a contact.</string>
+    <string name="perm_write_contacts_desc">Phonexa needs permission to modify or delete contacts saved on your device when you choose to edit or remove a contact.</string>
     <string name="perm_call_log_title">Access Recent Call History</string>
-    <string name="perm_call_log_desc">As a dialer app, Smart Contacts uses Call Log permission to show incoming, outgoing, and missed calls and match numbers with caller warnings.</string>
+    <string name="perm_call_log_desc">As a dialer app, Phonexa uses Call Log permission to show incoming, outgoing, and missed calls and match numbers with caller warnings.</string>
     <string name="perm_call_phone_title">Enable Direct One-Tap Calling</string>
-    <string name="perm_call_phone_desc">Grant Phone permission to place calls directly from Smart Contacts. If you decline, Smart Contacts will safely open your system dialer instead.</string>
+    <string name="perm_call_phone_desc">Grant Phone permission to place calls directly from Phonexa. If you decline, Phonexa will safely open your system dialer instead.</string>
 
     <string name="perm_rationale_denied">You previously declined this permission. Tap Allow Access to review the system prompt again.</string>
     <string name="perm_rationale_permanently_denied">This permission was permanently denied in Android settings. Tap Open Settings below, go to Permissions, and enable it manually.</string>
     <string name="perm_rationale_granted">Access is enabled. You can now return and use this feature seamlessly.</string>
-    <string name="perm_call_log_default_dialer_hint">Tip: Setting Smart Contacts as your Default Phone App provides full call log &amp; caller ID eligibility.</string>
-    <string name="perm_call_log_eligible_active">Verified: Smart Contacts is eligible for Call Log access.</string>
+    <string name="perm_call_log_default_dialer_hint">Tip: Setting Phonexa as your Default Phone App provides full call log &amp; caller ID eligibility.</string>
+    <string name="perm_call_log_eligible_active">Verified: Phonexa is eligible for Call Log access.</string>
     <string name="perm_call_log_ineligible">Call Log access is currently unavailable because this app is not eligible on this device.</string>
     <string name="action_set_default_dialer">Set as Default Phone App</string>
 
     <!-- Dialer Screen -->
+    <string name="dialer_subtitle">T9 Smart Search &amp; Keypad</string>
     <string name="dialer_number_hint">Enter phone number</string>
     <string name="dialer_enable_suggestions">Enable contact suggestions (Contacts permission)</string>
+    <string name="dialer_no_matches">No matching contacts</string>
+    <plurals name="dialer_matches_count">
+        <item quantity="one">%1$d matching contact</item>
+        <item quantity="other">%1$d matching contacts</item>
+    </plurals>
     <string name="action_save_to_contacts">Save to Contacts</string>
     <string name="action_call">Call</string>
-    <string name="cd_backspace">Backspace</string>
+    <string name="cd_backspace">Backspace (long-press to clear)</string>
     <string name="cd_call_number">Call number</string>
     <string name="msg_enter_valid_number">Enter a phone number to call</string>
+    <string name="msg_dialer_cleared">Number cleared</string>
     <string name="msg_no_phone_app">No phone or dialer handler available on this device</string>
     <string name="dialer_key_1">1</string>
     <string name="dialer_sub_1">∞</string>
@@ -123,6 +135,29 @@
     <string name="dialog_delete_contact_message">Remove %1$s from your device contacts? This action cannot be undone.</string>
     <string name="msg_contact_deleted">Contact deleted from device</string>
     <string name="msg_contact_delete_failed">Unable to delete this contact</string>
+    <string name="section_edit_contact">Edit Contact</string>
+    <string name="hint_contact_name">Full name</string>
+    <string name="hint_contact_phone">Phone number</string>
+    <string name="hint_contact_email">Email address</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="error_name_or_phone_required">Enter a contact name or phone number</string>
+    <string name="error_invalid_email">Enter a valid email address</string>
+    <string name="msg_contact_updated">Contact updated on device</string>
+    <string name="msg_contact_update_failed">Unable to update this contact</string>
+    <string name="msg_contact_id_missing">Save this number to Contacts first to edit details</string>
+    <string name="action_add_photo">Add Photo</string>
+    <string name="action_change_photo">Change Photo</string>
+    <string name="action_remove_photo">Remove Photo</string>
+    <string name="action_save_photo">Save Photo</string>
+    <string name="photo_preview_set_hint">Previewing selected photo. Save to update device contact.</string>
+    <string name="photo_preview_remove_hint">Photo will be removed. Save to update device contact.</string>
+    <string name="msg_photo_updated">Contact photo saved to device</string>
+    <string name="msg_photo_removed">Contact photo removed</string>
+    <string name="msg_photo_update_failed">Could not save contact photo. Try another image.</string>
+    <string name="msg_photo_pick_cancelled">No photo selected</string>
+    <string name="cd_edit_photo">Select or change contact photo</string>
+    <string name="label_no_email_added">No email added</string>
+    <string name="perm_history_inline_message">Allow Call Log access to view recent call history with this contact.</string>
     <string name="section_caller_protection">Caller Protection</string>
     <string name="label_mark_spam">Mark as Spam</string>
     <string name="desc_mark_spam">Flag this number as suspected spam across recents and contacts</string>
@@ -136,39 +171,94 @@
     <string name="badge_blocked">BLOCKED</string>
     <string name="badge_vip">VIP</string>
     <string name="msg_blocked_call_warning">This number is blocked. Unblock it to place a call.</string>
+    <string name="action_report">Report</string>
+    <string name="action_unblock">Unblock</string>
+    <string name="action_manage_blocked">Manage Blocked List</string>
+    <string name="dialog_report_title">Report Contact</string>
+    <string name="dialog_report_confirm">Report</string>
+    <string name="reported_reason_format">Reported as: %1$s</string>
+    <string name="msg_contact_reported">Reported as %1$s</string>
+    <string name="msg_report_cleared">Spam report removed</string>
+    <string name="msg_number_blocked">Number added to blocked list</string>
+    <string name="msg_number_unblocked">Number unblocked</string>
+    <string name="msg_nothing_to_share">No contact information available to share</string>
+    <string-array name="report_reasons">
+        <item>Spam / Telemarketing</item>
+        <item>Fraud / Scam</item>
+        <item>Robocall / Automated</item>
+        <item>Harassment</item>
+        <item>Misleading Identity</item>
+        <item>Other</item>
+    </string-array>
+
+    <!-- Blocked List Screen -->
+    <string name="setting_blocked_list_title">Blocked Numbers</string>
+    <string name="setting_blocked_list_empty">No numbers blocked in Phonexa</string>
+    <plurals name="setting_blocked_list_count">
+        <item quantity="one">%1$d number blocked</item>
+        <item quantity="other">%1$d numbers blocked</item>
+    </plurals>
+    <string name="blocked_list_note">In-app blocking flags numbers and guards quick calls inside Phonexa. System-level call rejection requires Android\'s Default Phone or Call Screening role.</string>
+    <string name="empty_blocked_title">No Blocked Numbers</string>
+    <string name="empty_blocked_subtitle">Numbers you block from any contact profile or add here will appear in this list.</string>
+    <string name="dialog_add_blocked_title">Block a Number</string>
+    <string name="hint_blocked_number">Phone number</string>
+    <string name="hint_blocked_label">Name or label (optional)</string>
+    <string name="action_block">Block</string>
+    <string name="cd_add_blocked">Block a number</string>
 
     <!-- Settings Screen -->
-    <string name="section_caller_id_spam">Caller ID &amp; Spam Protection</string>
+    <string name="settings_subtitle">Theme, calling, privacy &amp; app controls</string>
+    <string name="section_appearance">Appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">System</string>
+    <string name="setting_theme_desc">Choose Light Mode, Dark Mode, or follow your device theme.</string>
+    <string name="section_caller_id_spam">Caller ID &amp; Blocked Contacts</string>
     <string name="setting_spam_detection_title">Smart Spam Warnings</string>
     <string name="setting_spam_detection_desc">Show spam badges on flagged numbers in recents and dialer</string>
     <string name="setting_auto_block_title">Auto-Guard Blocked Numbers</string>
-    <string name="setting_auto_block_desc">Confirm before dialing numbers marked as spam or blocked</string>
-    <string name="section_dialer_prefs">Dialer Preferences</string>
+    <string name="setting_auto_block_desc">Warn before dialing numbers marked as blocked</string>
+    <string name="section_dialer_prefs">Calling Preferences</string>
     <string name="setting_direct_calling_title">Direct One-Tap Calling</string>
     <string name="setting_direct_calling_desc">Place calls immediately (requires Phone permission); when off, opens system dialer</string>
     <string name="setting_dialpad_tones_title">Dialpad Touch Tones</string>
     <string name="setting_dialpad_tones_desc">Play DTMF keypad tones when tapping numbers</string>
     <string name="setting_vibrate_keypress_title">Vibrate on Keypress</string>
     <string name="setting_vibrate_keypress_desc">Provide tactile feedback when using the dialpad</string>
-    <string name="section_permissions_role">Permissions &amp; Default App</string>
+    <string name="section_contact_display">Contact Display</string>
+    <string name="setting_show_photos_title">Show Contact Photos</string>
+    <string name="setting_show_photos_desc">Display circular profile photos instead of initials when available</string>
+    <string name="setting_show_emails_title">Show Email Addresses</string>
+    <string name="setting_show_emails_desc">Display primary email under contact names in contact lists</string>
+    <string name="setting_sort_last_name_title">Sort by Last Name</string>
+    <string name="setting_sort_last_name_desc">Order contacts alphabetically by surname instead of first name</string>
+    <string name="section_permissions_role">Permission Management</string>
     <string name="setting_perm_read_contacts_title">Read Contacts</string>
     <string name="setting_perm_write_contacts_title">Edit &amp; Delete Contacts</string>
     <string name="setting_perm_call_log_title">Read Call Log</string>
     <string name="setting_perm_call_phone_title">Direct Calling (Phone)</string>
     <string name="setting_default_dialer_title">Default Phone App</string>
-    <string name="setting_default_dialer_desc">Set Smart Contacts as your preferred dialer handler</string>
-    <string name="section_data_privacy">Data &amp; Privacy</string>
+    <string name="setting_default_dialer_desc">Set Phonexa as your preferred dialer handler</string>
+    <string name="section_data_privacy">Privacy Information</string>
+    <string name="setting_privacy_summary_title">Privacy &amp; Data Handling</string>
+    <string name="setting_privacy_summary_desc">All contacts, call logs, and caller flags stay locally on your device</string>
+    <string name="dialog_privacy_title">Privacy Information</string>
+    <string name="dialog_privacy_message">• On-Device Storage: Phonexa stores spam reports, VIP flags, and your blocked list locally in SharedPreferences.\n\n• Zero Cloud Uploads: Your contacts, call logs, and selected profile photos are never uploaded to external servers.\n\n• Scoped Photo Picker: Selecting a contact photo uses Android Photo Picker without requesting broad storage access.\n\n• Restricted Permissions: Call Log access is requested only when needed for Recents and guarded by eligibility checks. Direct calling is optional and defaults to ACTION_DIAL.</string>
     <string name="setting_clear_flags_title">Clear Local Spam &amp; Block List</string>
-    <string name="setting_clear_flags_desc">Remove all locally flagged spam, blocked, and VIP markers</string>
+    <string name="setting_clear_flags_desc">Remove all locally flagged spam, blocked, report, and VIP markers</string>
     <string name="dialog_clear_flags_title">Clear local caller flags?</string>
-    <string name="dialog_clear_flags_message">This resets all spam, blocked, and VIP flags stored in Smart Contacts. Device contacts are untouched.</string>
+    <string name="dialog_clear_flags_message">This resets all spam, blocked, report, and VIP flags stored in Phonexa. Device contacts are untouched.</string>
+    <string name="section_about">About Application</string>
+    <string name="setting_version_title">Phonexa v1.0</string>
+    <string name="setting_version_desc">com.example.smartcontacts • Java &amp; Material Design 3</string>
+    <string name="dialog_about_title">About Phonexa</string>
+    <string name="dialog_about_message">Phonexa v1.0\n\nA modern Android Contacts &amp; Dialer application inspired by Truecaller.\n\n• Package: com.example.smartcontacts\n• UI: XML + Material Design 3\n• Language: Java</string>
     <string name="action_clear">Clear</string>
     <string name="action_cancel">Cancel</string>
     <string name="msg_flags_cleared">Local spam, block, and VIP flags cleared</string>
     <string name="msg_default_dialer_unavailable">Default dialer prompt is not supported on this device</string>
-    <string name="msg_already_default_dialer">Smart Contacts is already the default phone app</string>
-    <string name="setting_version_title">Smart Contacts v1.0</string>
-    <string name="setting_version_desc">Package: com.example.smartcontacts</string>
+    <string name="msg_already_default_dialer">Phonexa is already the default phone app</string>
 
     <!-- Call Types & Accessibility -->
     <string name="call_type_incoming">Incoming</string>

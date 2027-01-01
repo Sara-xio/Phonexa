@@ -1,5 +1,6 @@
 package com.example.smartcontacts.ui;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -14,6 +15,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.example.smartcontacts.R;
 import com.example.smartcontacts.databinding.ActivityPermissionsBinding;
@@ -68,9 +70,20 @@ public class PermissionsActivity extends AppCompatActivity {
         binding = ActivityPermissionsBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+
+        final int headerTopBase = binding.headerContainer.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            binding.headerContainer.setPadding(
+                    binding.headerContainer.getPaddingLeft(),
+                    headerTopBase + systemBars.top,
+                    binding.headerContainer.getPaddingRight(),
+                    binding.headerContainer.getPaddingBottom()
+            );
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
             return insets;
         });
 
@@ -160,7 +173,11 @@ public class PermissionsActivity extends AppCompatActivity {
         }
 
         if (currentState == PermissionState.PERMANENTLY_DENIED) {
-            startActivity(PermissionManager.createAppSettingsIntent(this));
+            try {
+                startActivity(PermissionManager.createAppSettingsIntent(this));
+            } catch (ActivityNotFoundException ignored) {
+                Toast.makeText(this, R.string.msg_no_phone_app, Toast.LENGTH_SHORT).show();
+            }
             return;
         }
 

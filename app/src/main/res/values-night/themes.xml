@@ -12,5 +12,6 @@
         <item name="colorOnSurface">@color/on_surface_dark</item>
         <item name="colorSurfaceVariant">@color/surface_variant_dark</item>
         <item name="colorOnSurfaceVariant">@color/on_surface_variant_dark</item>
+        <item name="colorOutline">#2D3847</item>
     </style>
 </resources>

@@ -1,5 +1,6 @@
 package com.example.smartcontacts.ui;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.media.AudioManager;
 import android.media.ToneGenerator;
@@ -8,6 +9,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.ContactsContract;
 import android.text.TextUtils;
 import android.view.View;
@@ -21,6 +23,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.smartcontacts.R;
@@ -29,16 +32,16 @@ import com.example.smartcontacts.databinding.ActivityDialerBinding;
 import com.example.smartcontacts.model.ContactModel;
 import com.example.smartcontacts.repository.ContactRepository;
 import com.example.smartcontacts.util.NavigationHelper;
-import com.example.smartcontacts.util.PermissionManager;
-import com.example.smartcontacts.util.PermissionManager.PermissionState;
 import com.example.smartcontacts.util.PermissionManager.PermissionType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * T9 Smart Dialer supporting DTMF audio feedback, haptic feedback,
- * live device contact matching, and just-in-time direct calling permissions.
+ * Modern T9 Smart Dialer with 0-9, star (*), hash (#), long-press 0 (+),
+ * auto-sizing number display, backspace with long-press clear, live contact
+ * suggestions, DTMF tones, haptic feedback, and ACTION_DIAL call initiation.
  */
 public class DialerActivity extends AppCompatActivity
         implements ContactAdapter.OnContactInteractionListener {
@@ -47,27 +50,15 @@ public class DialerActivity extends AppCompatActivity
     private ContactRepository repository;
     private ContactAdapter suggestionAdapter;
     private final List<ContactModel> deviceContacts = new ArrayList<>();
+    private final AtomicInteger searchRequestId = new AtomicInteger(0);
     private final StringBuilder dialedBuffer = new StringBuilder();
     private ToneGenerator toneGenerator;
     private Vibrator vibrator;
-    private String pendingCallNumber;
 
     private final ActivityResultLauncher<Intent> contactsPermissionLauncher =
             registerForActivityResult(
                     new ActivityResultContracts.StartActivityForResult(),
                     result -> loadContactSuggestionsIfGranted()
-            );
-
-    private final ActivityResultLauncher<Intent> callPermissionLauncher =
-            registerForActivityResult(
-                    new ActivityResultContracts.StartActivityForResult(),
-                    result -> {
-                        if (pendingCallNumber != null) {
-                            String number = pendingCallNumber;
-                            pendingCallNumber = null;
-                            repository.placeCall(this, number);
-                        }
-                    }
             );
 
     @Override
@@ -77,14 +68,25 @@ public class DialerActivity extends AppCompatActivity
         binding = ActivityDialerBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        insetsController.setAppearanceLightStatusBars(false);
+
+        final int headerTopBasePadding = binding.headerContainer.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            binding.headerContainer.setPadding(
+                    binding.headerContainer.getPaddingLeft(),
+                    headerTopBasePadding + systemBars.top,
+                    binding.headerContainer.getPaddingRight(),
+                    binding.headerContainer.getPaddingBottom()
+            );
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom);
             return insets;
         });
 
         repository = new ContactRepository(this);
-        vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+        initVibrator();
         initToneGenerator();
         setupSuggestions();
         setupKeypad();
@@ -105,6 +107,10 @@ public class DialerActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_keypad);
+        suggestionAdapter.setDisplayOptions(
+                repository.isShowContactPhotosEnabled(),
+                repository.isShowEmailsInListEnabled()
+        );
         loadContactSuggestionsIfGranted();
     }
 
@@ -114,6 +120,16 @@ public class DialerActivity extends AppCompatActivity
         if (toneGenerator != null) {
             toneGenerator.release();
             toneGenerator = null;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void initVibrator() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            VibratorManager manager = getSystemService(VibratorManager.class);
+            vibrator = manager != null ? manager.getDefaultVibrator() : null;
+        } else {
+            vibrator = (Vibrator) getSystemService(VIBRATOR_SERVICE);
         }
     }
 
@@ -187,19 +203,25 @@ public class DialerActivity extends AppCompatActivity
 
     private void appendDialChar(char digit, int dtmfTone) {
         dialedBuffer.append(digit);
-        playFeedback(dtmfTone);
+        playFeedback(dtmfTone, 18);
         updateDialerState();
     }
 
-    private void playFeedback(int dtmfTone) {
-        if (repository.isDialpadTonesEnabled() && toneGenerator != null) {
-            toneGenerator.startTone(dtmfTone, 120);
+    private void playFeedback(int dtmfTone, long vibrateMs) {
+        if (dtmfTone >= 0 && repository.isDialpadTonesEnabled() && toneGenerator != null) {
+            toneGenerator.startTone(dtmfTone, 110);
         }
+        vibrateBriefly(vibrateMs);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void vibrateBriefly(long durationMs) {
         if (repository.isVibrateOnKeypressEnabled() && vibrator != null && vibrator.hasVibrator()) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                vibrator.vibrate(VibrationEffect.createOneShot(20, VibrationEffect.DEFAULT_AMPLITUDE));
+                vibrator.vibrate(VibrationEffect.createOneShot(
+                        durationMs, VibrationEffect.DEFAULT_AMPLITUDE));
             } else {
-                vibrator.vibrate(20);
+                vibrator.vibrate(durationMs);
             }
         }
     }
@@ -215,6 +237,7 @@ public class DialerActivity extends AppCompatActivity
         binding.btnBackspace.setOnClickListener(v -> {
             if (dialedBuffer.length() > 0) {
                 dialedBuffer.deleteCharAt(dialedBuffer.length() - 1);
+                vibrateBriefly(12);
                 updateDialerState();
             }
         });
@@ -222,7 +245,9 @@ public class DialerActivity extends AppCompatActivity
         binding.btnBackspace.setOnLongClickListener(v -> {
             if (dialedBuffer.length() > 0) {
                 dialedBuffer.setLength(0);
+                vibrateBriefly(35);
                 updateDialerState();
+                Toast.makeText(this, R.string.msg_dialer_cleared, Toast.LENGTH_SHORT).show();
             }
             return true;
         });
@@ -233,7 +258,11 @@ public class DialerActivity extends AppCompatActivity
                 Intent insertIntent = new Intent(ContactsContract.Intents.Insert.ACTION);
                 insertIntent.setType(ContactsContract.RawContacts.CONTENT_TYPE);
                 insertIntent.putExtra(ContactsContract.Intents.Insert.PHONE, number);
-                startActivity(insertIntent);
+                try {
+                    startActivity(insertIntent);
+                } catch (ActivityNotFoundException ignored) {
+                    Toast.makeText(this, R.string.msg_no_phone_app, Toast.LENGTH_SHORT).show();
+                }
             }
         });
 
@@ -241,22 +270,37 @@ public class DialerActivity extends AppCompatActivity
                 initiateCall(dialedBuffer.toString().trim()));
     }
 
+    /**
+     * Uses Android ACTION_DIAL by default so calls open the system dialer safely
+     * without requiring CALL_PHONE permission. Uses direct calling only if the
+     * user explicitly enables Direct One-Tap Calling in Settings and grants CALL_PHONE.
+     */
     private void initiateCall(@NonNull String number) {
         if (TextUtils.isEmpty(number)) {
             Toast.makeText(this, R.string.msg_enter_valid_number, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (repository.isDirectCallingEnabled()
-                && PermissionManager.getPermissionState(this, PermissionType.CALL_PHONE)
-                == PermissionState.NOT_REQUESTED) {
-            pendingCallNumber = number;
-            Intent intent = new Intent(this, PermissionsActivity.class);
-            intent.putExtra(PermissionsActivity.EXTRA_PERMISSION_TYPE,
-                    PermissionType.CALL_PHONE.name());
-            callPermissionLauncher.launch(intent);
+        if (repository.isAutoGuardBlockedEnabled() && repository.isBlockedNumber(number)) {
+            Toast.makeText(this, R.string.msg_blocked_call_warning, Toast.LENGTH_SHORT).show();
             return;
         }
-        repository.placeCall(this, number);
+        if (repository.isDirectCallingEnabled() && repository.hasCallPhonePermission()) {
+            repository.placeCall(this, number);
+            return;
+        }
+        launchSystemDialer(number);
+    }
+
+    private void launchSystemDialer(@NonNull String number) {
+        Intent dialIntent = new Intent(
+                Intent.ACTION_DIAL,
+                Uri.parse("tel:" + Uri.encode(number))
+        );
+        try {
+            startActivity(dialIntent);
+        } catch (ActivityNotFoundException ignored) {
+            Toast.makeText(this, R.string.msg_no_phone_app, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void setupBottomNavigation() {
@@ -270,15 +314,51 @@ public class DialerActivity extends AppCompatActivity
 
     private void updateDialerState() {
         String current = dialedBuffer.toString();
+        boolean hasInput = !TextUtils.isEmpty(current);
+
         binding.tvDialedNumber.setText(current);
-        binding.btnSaveToContacts.setVisibility(
-                TextUtils.isEmpty(current) ? View.GONE : View.VISIBLE
-        );
-        if (TextUtils.isEmpty(current) || deviceContacts.isEmpty()) {
+        binding.btnBackspace.setVisibility(hasInput ? View.VISIBLE : View.INVISIBLE);
+        binding.btnSaveToContacts.setVisibility(hasInput ? View.VISIBLE : View.GONE);
+
+        if (!hasInput) {
+            searchRequestId.incrementAndGet();
             suggestionAdapter.submitList(new ArrayList<>());
-        } else {
-            suggestionAdapter.submitList(repository.filterContacts(deviceContacts, current));
+            binding.tvSuggestionsCount.setVisibility(View.GONE);
+            binding.tvNoMatches.setVisibility(View.GONE);
+            return;
         }
+
+        if (!repository.hasContactsPermission()) {
+            searchRequestId.incrementAndGet();
+            suggestionAdapter.submitList(new ArrayList<>());
+            binding.tvSuggestionsCount.setVisibility(View.GONE);
+            binding.tvNoMatches.setVisibility(View.GONE);
+            return;
+        }
+
+        final int requestId = searchRequestId.incrementAndGet();
+        repository.filterContactsAsync(
+                deviceContacts,
+                current,
+                requestId,
+                searchRequestId,
+                matches -> {
+                    suggestionAdapter.submitList(matches, () -> {
+                        if (requestId == searchRequestId.get() && !matches.isEmpty()) {
+                            binding.rvDialerSuggestions.scrollToPosition(0);
+                        }
+                    });
+                    if (matches.isEmpty()) {
+                        binding.tvSuggestionsCount.setVisibility(View.GONE);
+                        binding.tvNoMatches.setVisibility(View.VISIBLE);
+                    } else {
+                        binding.tvSuggestionsCount.setVisibility(View.VISIBLE);
+                        binding.tvSuggestionsCount.setText(getResources().getQuantityString(
+                                R.plurals.dialer_matches_count, matches.size(), matches.size()));
+                        binding.tvNoMatches.setVisibility(View.GONE);
+                    }
+                }
+        );
     }
 
     @Override

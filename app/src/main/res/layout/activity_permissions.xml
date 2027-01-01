@@ -9,12 +9,22 @@
     android:orientation="vertical"
     tools:context=".ui.PermissionsActivity">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <LinearLayout
+        android:id="@+id/headerContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/title_permissions" />
+        android:background="@color/brand_primary"
+        android:orientation="vertical">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:navigationIconTint="@color/white"
+            app:title="@string/title_permissions"
+            app:titleTextColor="@color/white" />
+    </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
@@ -76,7 +86,7 @@
                 android:lineSpacingMultiplier="1.15"
                 android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                tools:text="Smart Contacts needs Contacts permission to display your saved contacts." />
+                tools:text="Phonexa needs Contacts permission to display your saved contacts." />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardStateNotice"

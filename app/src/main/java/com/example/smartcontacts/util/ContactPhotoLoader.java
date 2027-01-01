@@ -43,6 +43,16 @@ public final class ContactPhotoLoader {
     private ContactPhotoLoader() {
     }
 
+    public static void evict(@Nullable String photoUriString) {
+        if (!TextUtils.isEmpty(photoUriString)) {
+            MEMORY_CACHE.remove(photoUriString);
+        }
+    }
+
+    public static void evictAll() {
+        MEMORY_CACHE.evictAll();
+    }
+
     public static void load(
             @NonNull Context context,
             @Nullable String photoUriString,

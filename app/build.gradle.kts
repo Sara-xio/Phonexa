@@ -42,6 +42,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
     implementation(libs.core)
+    implementation(libs.exifinterface)
     implementation(libs.material)
     implementation(libs.recyclerview)
     implementation(libs.swiperefreshlayout)

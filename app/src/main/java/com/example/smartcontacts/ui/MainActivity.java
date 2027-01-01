@@ -6,6 +6,8 @@ import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -35,6 +37,7 @@ import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Smart Contacts Home Screen inspired by Truecaller, featuring the brand header,
@@ -55,6 +58,7 @@ public class MainActivity extends AppCompatActivity
     private ContactAdapter contactAdapter;
     private final List<CallHistoryModel> allHistory = new ArrayList<>();
     private final List<ContactModel> allContacts = new ArrayList<>();
+    private final AtomicInteger searchRequestId = new AtomicInteger(0);
     private int activeTab = TAB_ALL;
     private String pendingCallNumber;
     private OnBackPressedCallback homeTabBackCallback;
@@ -114,6 +118,10 @@ public class MainActivity extends AppCompatActivity
     protected void onResume() {
         super.onResume();
         NavigationHelper.syncSelectedTab(binding.bottomNav, R.id.nav_home);
+        contactAdapter.setDisplayOptions(
+                repository.isShowContactPhotosEnabled(),
+                repository.isShowEmailsInListEnabled()
+        );
         refreshActiveTab();
     }
 
@@ -144,7 +152,23 @@ public class MainActivity extends AppCompatActivity
             }
         });
 
-        binding.btnClearSearch.setOnClickListener(v -> binding.etSearchRecents.setText(""));
+        binding.etSearchRecents.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) {
+                    imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
+                }
+                return true;
+            }
+            return false;
+        });
+
+        View.OnClickListener clearListener = v -> {
+            binding.etSearchRecents.setText("");
+            binding.etSearchRecents.requestFocus();
+        };
+        binding.btnClearSearch.setOnClickListener(clearListener);
+        binding.btnEmptyClearSearch.setOnClickListener(clearListener);
     }
 
     private void setupTabs() {
@@ -356,16 +380,51 @@ public class MainActivity extends AppCompatActivity
 
     private void applyFilter(@NonNull String query) {
         if (activeTab == TAB_CONTACTS) {
-            List<ContactModel> filtered = repository.filterContacts(allContacts, query);
-            contactAdapter.submitList(filtered);
-            updateEmptyStateUi(filtered.isEmpty());
+            final int requestId = searchRequestId.incrementAndGet();
+            if (query.trim().isEmpty()) {
+                List<ContactModel> fullCopy = new ArrayList<>(allContacts);
+                contactAdapter.submitList(fullCopy, () -> {
+                    if (requestId == searchRequestId.get() && !fullCopy.isEmpty()) {
+                        binding.rvCallHistory.scrollToPosition(0);
+                    }
+                });
+                updateEmptyStateUi(fullCopy.isEmpty());
+                return;
+            }
+            repository.filterContactsAsync(
+                    allContacts,
+                    query,
+                    requestId,
+                    searchRequestId,
+                    filtered -> {
+                        if (activeTab != TAB_CONTACTS) {
+                            return;
+                        }
+                        contactAdapter.submitList(filtered, () -> {
+                            if (requestId == searchRequestId.get() && !filtered.isEmpty()) {
+                                binding.rvCallHistory.scrollToPosition(0);
+                            }
+                        });
+                        updateEmptyStateUi(filtered.isEmpty());
+                    }
+            );
         } else if (activeTab == TAB_MISSED) {
-            List<CallHistoryModel> filtered = repository.filterMissedCallHistory(allHistory, query);
-            callHistoryAdapter.submitList(filtered);
+            searchRequestId.incrementAndGet();
+            List<CallHistoryModel> filtered = ContactRepository.filterMissedCallHistory(allHistory, query);
+            callHistoryAdapter.submitList(filtered, () -> {
+                if (!filtered.isEmpty()) {
+                    binding.rvCallHistory.scrollToPosition(0);
+                }
+            });
             updateEmptyStateUi(filtered.isEmpty());
         } else {
-            List<CallHistoryModel> filtered = repository.filterCallHistory(allHistory, query);
-            callHistoryAdapter.submitList(filtered);
+            searchRequestId.incrementAndGet();
+            List<CallHistoryModel> filtered = ContactRepository.filterCallHistory(allHistory, query);
+            callHistoryAdapter.submitList(filtered, () -> {
+                if (!filtered.isEmpty()) {
+                    binding.rvCallHistory.scrollToPosition(0);
+                }
+            });
             updateEmptyStateUi(filtered.isEmpty());
         }
     }
@@ -375,6 +434,21 @@ public class MainActivity extends AppCompatActivity
         if (!isEmpty) {
             return;
         }
+        boolean hasPermission = activeTab == TAB_CONTACTS
+                ? repository.hasContactsPermission()
+                : (repository.isEligibleForCallLogAccess() && repository.hasCallLogPermission());
+        String trimmedQuery = getCurrentSearchQuery().trim();
+
+        if (hasPermission && !trimmedQuery.isEmpty()) {
+            binding.ivEmptyIcon.setImageResource(R.drawable.ic_search);
+            binding.tvEmptyTitle.setText(R.string.empty_search_title);
+            binding.tvEmptySubtitle.setText(
+                    getString(R.string.empty_search_subtitle, trimmedQuery));
+            binding.btnEmptyClearSearch.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        binding.btnEmptyClearSearch.setVisibility(View.GONE);
         if (activeTab == TAB_CONTACTS) {
             binding.ivEmptyIcon.setImageResource(R.drawable.ic_nav_contacts);
             binding.tvEmptyTitle.setText(R.string.empty_contacts_title);

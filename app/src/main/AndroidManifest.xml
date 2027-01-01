@@ -34,6 +34,7 @@
     </queries>
 
     <application
+        android:name=".SmartContactsApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -91,6 +92,12 @@
             android:name=".ui.PermissionsActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity" />
+
+        <activity
+            android:name=".ui.BlockedContactsActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:parentActivityName=".ui.SettingsActivity" />
 
     </application>
 

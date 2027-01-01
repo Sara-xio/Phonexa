@@ -5,15 +5,20 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 /**
- * Represents a real device contact retrieved from ContactsContract,
- * enriched with local caller protection metadata.
+ * Represents a unique real device contact retrieved from ContactsContract,
+ * supporting multiple phone numbers per contact without creating duplicate rows.
  */
 public class ContactModel {
     private final long id;
     private final String lookupKey;
     private final String name;
     private final String phoneNumber;
+    private final List<String> phoneNumbers;
     private final String email;
     private final String photoUri;
     private boolean starred;
@@ -31,15 +36,74 @@ public class ContactModel {
             boolean spam,
             boolean blocked
     ) {
+        this(
+                id,
+                lookupKey,
+                name,
+                phoneNumber,
+                phoneNumber != null && !phoneNumber.isEmpty()
+                        ? Collections.singletonList(phoneNumber)
+                        : Collections.emptyList(),
+                email,
+                photoUri,
+                starred,
+                spam,
+                blocked
+        );
+    }
+
+    public ContactModel(
+            long id,
+            @Nullable String lookupKey,
+            @Nullable String name,
+            @Nullable String phoneNumber,
+            @Nullable List<String> phoneNumbers,
+            @Nullable String email,
+            @Nullable String photoUri,
+            boolean starred,
+            boolean spam,
+            boolean blocked
+    ) {
         this.id = id;
         this.lookupKey = lookupKey != null ? lookupKey : "";
         this.name = name != null ? name : "";
         this.phoneNumber = phoneNumber != null ? phoneNumber : "";
+        List<String> copy = new ArrayList<>();
+        if (phoneNumbers != null) {
+            for (String num : phoneNumbers) {
+                if (num != null && !num.isEmpty()) {
+                    copy.add(num);
+                }
+            }
+        }
+        if (copy.isEmpty() && !this.phoneNumber.isEmpty()) {
+            copy.add(this.phoneNumber);
+        }
+        this.phoneNumbers = Collections.unmodifiableList(copy);
         this.email = email != null ? email : "";
         this.photoUri = photoUri;
         this.starred = starred;
         this.spam = spam;
         this.blocked = blocked;
+    }
+
+    @NonNull
+    public ContactModel withDisplayPhone(@NonNull String matchedPhone) {
+        if (matchedPhone.equals(this.phoneNumber)) {
+            return this;
+        }
+        return new ContactModel(
+                id,
+                lookupKey,
+                name,
+                matchedPhone,
+                phoneNumbers,
+                email,
+                photoUri,
+                starred,
+                spam,
+                blocked
+        );
     }
 
     public long getId() {
@@ -59,6 +123,11 @@ public class ContactModel {
     @NonNull
     public String getPhoneNumber() {
         return phoneNumber;
+    }
+
+    @NonNull
+    public List<String> getPhoneNumbers() {
+        return phoneNumbers;
     }
 
     @NonNull
